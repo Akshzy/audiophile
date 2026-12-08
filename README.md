@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/audiophile-disc.svg" alt="Audiophile vinyl record logo" width="96" height="96">
+<a href="https://audiophile-lime-five.vercel.app/"><img src="assets/audiophile-disc.svg" alt="Audiophile vinyl record logo" width="96" height="96"></a>
 
 # Audiophile
 
@@ -8,7 +8,7 @@
 
 A local command-line tool for inspecting, preserving, and converting audio.
 
-**[Download Audiophile](https://audiophile-lime-five.vercel.app/audiophile.zip)** · [Project site](https://audiophile-lime-five.vercel.app/) · [Benchmarks](docs/restoration.md)
+**[Live on Vercel](https://audiophile-lime-five.vercel.app/)** · [Download Audiophile](https://audiophile-lime-five.vercel.app/audiophile.zip) · [Benchmarks](docs/restoration.md)
 
 </div>
 

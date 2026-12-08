@@ -57,3 +57,10 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
 .link-section { padding: 2rem 0; border-top: 1px solid var(--line); }
 
 #youtube-widget { width: 100%; border: 1px solid var(--line); border-radius: .5rem; background: #fff; }
+
+#enhance-form { display: grid; gap: .65rem; max-width: 29rem; }
+#enhance-form small { color: var(--muted); }
+#enhance-form .button { justify-self: start; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+#enhance-form .button:disabled { opacity: .7; cursor: wait; }
+.previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.previews audio { display: block; width: 100%; }

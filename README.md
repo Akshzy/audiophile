@@ -100,3 +100,11 @@ python -m audiophile.web
 ```
 
 Open [the local app](http://127.0.0.1:8765/) and leave its terminal running. It saves the audio and provenance file under `downloads/`. File conversion is available through the CLI.
+
+## Compare Clarity EQ in the browser
+
+In **Enhance audio** on the [Vercel page](https://audiophile-lime-five.vercel.app/), select a mono or stereo audio file or MP4 and choose **Apply Clarity EQ**. For YouTube, save the file from the embedded converter first. Audio processing runs in the browser. The original file is untouched.
+
+Clarity EQ is a 1.5 dB peaking filter at 3 kHz (Q 0.7). The browser decodes at 48 kHz. Both previews are attenuated to a shared RMS level as needed, with a −1 dBFS sample-peak ceiling. The separate 24-bit PCM WAV download matches the enhanced preview without another MP3 encode. The measurements do not establish true peak or perceptual quality. The EQ changes tone and cannot restore information lost to compression.
+
+In Chromium, a one-second stereo test fixture produced a 24-bit stereo WAV at 48 kHz. The previews played and their RMS levels matched within 0.01 dB. The enhanced file measured −1.0 dBFS sample peak, and its 3 kHz tone gained 1.44 dB relative to 440 Hz.

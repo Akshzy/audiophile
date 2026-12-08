@@ -33,10 +33,10 @@ async function duration(file) {
   }
 }
 
-async function decode(file) {
+async function decode(file, durationLimit = maxSeconds) {
   const seconds = await duration(file);
-  if (!Number.isFinite(seconds) || seconds <= 0 || seconds > maxSeconds) {
-    throw new Error("Choose a media file with a duration between 0 and 10 minutes.");
+  if (!Number.isFinite(seconds) || seconds <= 0 || seconds > durationLimit) {
+    throw new Error(`Choose a media file up to ${durationLimit / 60} minutes.`);
   }
 
   const context = new OfflineAudioContext(2, 1, sampleRate);
@@ -46,8 +46,8 @@ async function decode(file) {
   } catch {
     throw new Error("Your browser could not decode the audio in this file.");
   }
-  if (audio.length > maxSeconds * sampleRate || audio.numberOfChannels > 2) {
-    throw new Error("Choose mono or stereo audio no longer than 10 minutes.");
+  if (audio.length > durationLimit * sampleRate || audio.numberOfChannels > 2) {
+    throw new Error(`Choose mono or stereo audio no longer than ${durationLimit / 60} minutes.`);
   }
   return Array.from({ length: audio.numberOfChannels }, (_, index) =>
     audio.getChannelData(index).slice());

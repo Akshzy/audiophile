@@ -7,10 +7,11 @@
   <title>Audiophile — Keep the original.</title>
   <script src="app.js" defer></script>
   <script src="convert.js" defer></script>
+  <script src="enhance.js" defer></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="frame"><a class="brand" href="/">Audiophile</a><a href="#setup">CLI setup ↓</a></header>
+  <header class="frame"><a class="brand" href="/">Audiophile</a><nav><a href="#enhance">Enhance audio</a> · <a href="#setup">CLI setup</a></nav></header>
   <main class="frame">
     <section class="hero">
       <div>
@@ -49,6 +50,26 @@
       <article><h2>Original</h2><p>Keep a byte-identical copy of the complete source file.</p></article>
       <article><h2>FLAC / ALAC</h2><p>Require identical decoded audio samples by default.</p></article>
       <article><h2>MP3 / AAC</h2><p>Export with LAME 320 kbps, LAME V0, or AAC in M4A.</p></article>
+    </section>
+    <section class="link-section" id="enhance">
+      <h2>Enhance audio</h2>
+      <p>Try a gentle Clarity EQ and compare both versions at matched RMS levels. Processing stays in your browser.</p>
+      <p>For YouTube, download the audio in the converter above, then select the file here.</p>
+      <form id="enhance-form">
+        <label for="enhance-file">Select an audio or MP4 file</label>
+        <input id="enhance-file" type="file" accept="audio/*,.mp4,.m4v,video/mp4" required>
+        <small>Mono or stereo, up to 5 minutes and 100 MiB. Output is 24-bit WAV at 48 kHz.</small>
+        <button class="button" type="submit">Apply Clarity EQ</button>
+        <p id="enhance-status" class="form-status" role="status"></p>
+      </form>
+      <div id="enhance-result" hidden>
+        <div class="previews">
+          <div><h3>Original preview</h3><audio id="original-preview" controls preload="metadata" aria-label="Original audio"></audio></div>
+          <div><h3>Clarity EQ preview</h3><audio id="enhanced-preview" controls preload="metadata" aria-label="Enhanced audio"></audio></div>
+        </div>
+        <p id="enhance-measurement"></p>
+        <a id="enhance-download" class="button">Download enhanced WAV ↓</a>
+      </div>
     </section>
     <section class="setup" id="setup">
       <h2>Get started</h2>

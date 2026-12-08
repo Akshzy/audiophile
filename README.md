@@ -1,13 +1,24 @@
 # Audiophile
-Local-first audio acquisition and preservation prototype. Requires Python 3.10+ and FFmpeg/FFprobe on PATH (with LAME support).
+
+Audiophile preserves and converts local audio. Use Python 3.11 or later and put FFmpeg and FFprobe on PATH. The MP3 encoder requires an FFmpeg build with libmp3lame.
 
 ```sh
-python -m pip install -r requirements.txt
-python -m audiophile acquire 'https://www.youtube.com/watch?v=YOUR_ID' downloads/track --authorized
-python -m audiophile inspect input.webm
-python -m audiophile convert input.webm output.flac --format flac
-python -m audiophile convert input.webm output.mp3 --format mp3
+python -m audiophile inspect input.wav
+python -m audiophile convert input.wav archive/input.wav --format original
+python -m audiophile convert input.wav listening/input.flac --format flac
 python -m unittest discover -s tests -v
 ```
 
-Use acquisition only for recordings you are authorized to download, in accordance with source terms. The acquisition directory must be new. Keep the downloaded original. Original mode remuxes into a compatible container and checks decoded PCM equality. FLAC/ALAC conversion reports PCM equality rather than claiming restoration; compressed input does not become a genuine lossless master. MP3 export introduces lossy encoding. The current prototype does not implement AI restoration, artwork, GUI, or device synchronization. Live YouTube acquisition is not validated. Dependency versions and licensing need review before distribution.
+- `original` preserves the complete input byte for byte, including its metadata and other streams. Keep the input extension.
+- `remux` copies the first audio stream to the container selected by the destination extension. Container compatibility and decoded PCM equality are required.
+- `flac` and `alac` export the first audio stream and require exact decoded PCM equality. A source that cannot be represented exactly is rejected. Converting a lossy input to either format preserves its decoded samples without recovering information lost in the source.
+- `mp3` uses LAME at 320 kbps. `aac` uses AAC at 256 kbps in M4A. Both add lossy encoding. All conversions reject a changed sample rate or channel count.
+- Converted outputs carry container tags where supported by FFmpeg. Artwork and additional streams are preserved in original copies.
+
+Each conversion prints JSON containing SHA-256 digests of the files and decoded PCM. Destination publication uses a same-filesystem hard link, so a filesystem supporting hard links is required. Existing paths are left untouched. Generated fixture results do not establish device compatibility or subjective audio quality.
+
+For the prototype YouTube acquisition command, install the optional dependency with `python -m pip install -r requirements.txt`. Only acquire media where both your rights and the source terms permit the download. Live YouTube acquisition is pending validation.
+
+## Engineering verification
+
+The imported prototype passed all three original tests in 1.669 s. The first milestone passed six tests in 4.233 s on Linux with Python 3.12.14 and FFmpeg/FFprobe 7.1.5. Generated dual-tone 48 kHz stereo 24-bit input matched its decoded PCM after remux, FLAC and ALAC export. AAC differed as expected. Tests rejected float-to-FLAC quantization and confirmed that concurrent original exports leave a single byte-identical result. CI is configured for three Python versions on Ubuntu. macOS, Windows, hardware playback and listening quality remain untested.

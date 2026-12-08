@@ -1,14 +1,14 @@
 import argparse
 import json
 from pathlib import Path
-from .engine import acquire, export, inspect
+from .engine import FORMATS, acquire, export, inspect
 
 
 def main():
     p=argparse.ArgumentParser(description='Audiophile: source-first audio preservation')
     sub=p.add_subparsers(dest='command',required=True)
     i=sub.add_parser('inspect'); i.add_argument('source')
-    c=sub.add_parser('convert'); c.add_argument('source'); c.add_argument('destination'); c.add_argument('--format',choices=['original','mp3','flac','alac'],required=True)
+    c=sub.add_parser('convert'); c.add_argument('source'); c.add_argument('destination'); c.add_argument('--format',choices=FORMATS,required=True)
     a=sub.add_parser('acquire'); a.add_argument('url'); a.add_argument('directory'); a.add_argument('--authorized',action='store_true')
     args=p.parse_args()
     try:

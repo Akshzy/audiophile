@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Audiophile is a local command-line tool for preserving, inspecting, and converting audio.">
   <title>Audiophile — Keep the original.</title>
+  <script src="app.js" defer></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,7 +15,14 @@
       <div>
         <h1>Keep the<br><em>original.</em></h1>
         <p>Inspect, preserve, and convert audio with a local command-line tool. Your files stay on your computer.</p>
-        <a class="button" href="audiophile.zip" download>Download the CLI <span aria-hidden="true">↓</span></a>
+        <form id="acquire">
+          <label for="video">YouTube video URL</label>
+          <input id="video" type="url" placeholder="https://youtu.be/…" required>
+          <label id="permission" hidden><input id="authorized" type="checkbox"> I have permission to download this audio.</label>
+          <button class="button" id="submit" type="submit">Open in local Audiophile</button>
+          <p id="status" role="status"></p>
+        </form>
+        <p id="local-hint">Start Audiophile on your computer first. <a href="#setup">Setup instructions</a></p>
       </div>
       <div class="record" aria-hidden="true"><div class="label"><div></div></div></div>
     </section>
@@ -26,12 +34,18 @@
     <section class="setup" id="setup">
       <h2>Get started</h2>
       <p>Unzip the download, open a terminal in the extracted folder, and make sure Python 3.11+, FFmpeg, and FFprobe are on your PATH.</p>
+      <a class="button" href="https://audiophile-lime-five.vercel.app/audiophile.zip" download>Download Audiophile ↓</a>
+      <p>To use the YouTube form, install the optional adapter and start the local app.</p>
+      <pre><code>python -m pip install -r requirements.txt
+python -m audiophile.web</code></pre>
+      <p>Open <a href="http://127.0.0.1:8765/">the local Audiophile app</a> or return to the form above. Files are saved in the project’s <code>downloads/</code> folder.</p>
+      <h2>Convert an existing file</h2>
       <pre><code>python -m audiophile inspect input.wav
 python -m audiophile convert input.wav archive/input.wav --format original
 python -m audiophile convert input.wav listening/input.flac --format flac</code></pre>
       <p>The download includes the README, tests, and restoration benchmark notes. Direct HTTPS acquisition was tested with licensed audio. Successful YouTube acquisition remains unverified.</p>
     </section>
   </main>
-  <footer class="frame"><span>Audiophile</span><a href="audiophile.zip" download>Download source and docs ↓</a></footer>
+  <footer class="frame"><span>Audiophile</span><a href="https://audiophile-lime-five.vercel.app/audiophile.zip" download>Download source and docs ↓</a></footer>
 </body>
 </html>

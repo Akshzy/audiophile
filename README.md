@@ -83,3 +83,14 @@ python -m unittest discover -s tests -v
 ```
 
 </details>
+
+## Paste a YouTube link
+
+Start the local app from an extracted Audiophile download or a Git checkout.
+
+```sh
+python -m pip install -r requirements.txt
+python -m audiophile.web
+```
+
+Open [Audiophile on your computer](http://127.0.0.1:8765/), paste a YouTube video URL, and confirm you have permission to download it. The Vercel form can also open the local app with the URL filled in. The local app saves the acquired audio and provenance file under `downloads/`. Conversion remains available through the CLI.

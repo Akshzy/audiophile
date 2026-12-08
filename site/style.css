@@ -37,3 +37,12 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
   .record { width: min(73%, 300px); }
   .details { grid-template-columns: 1fr; gap: 1.4rem; }
 }
+
+#acquire { display: grid; gap: .65rem; max-width: 29rem; }
+#acquire input[type="url"] { width: 100%; background: #252620; color: var(--text); border: 1px solid var(--line); padding: .8rem; font: inherit; }
+#acquire input:focus-visible, .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#acquire .button { justify-self: start; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+#acquire .button:disabled { opacity: .7; cursor: wait; }
+#status { margin: 0; overflow-wrap: anywhere; }
+#status:empty { display: none; }
+#local-hint { font-size: .9rem; }

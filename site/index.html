@@ -55,6 +55,18 @@
     <section class="link-section" id="batch" hidden>
       <h2>Build a music batch</h2>
       <p>Paste up to 20 individual track links, one per line. Direct media links become separate MP3s in one ZIP. YouTube tracks open one at a time in the external converter.</p>
+      <details class="catalog">
+        <summary>Find downloadable tracks by title and artist</summary>
+        <p>Search Wikimedia Commons for openly licensed music. Review each recording and its licence before adding it to the batch. Catalog coverage varies.</p>
+        <form id="catalog-form">
+          <label for="catalog-titles">Song titles and artists, one per line</label>
+          <textarea id="catalog-titles" rows="4" required placeholder="Alexi Action — I Am Robot"></textarea>
+          <button type="submit" class="button">Find recordings</button>
+          <p id="catalog-status" class="form-status" role="status"></p>
+        </form>
+        <div id="catalog-results"></div>
+        <button id="catalog-add" class="button" type="button" hidden>Add selected to batch</button>
+      </details>
       <form id="batch-form">
         <label for="batch-links">Track links</label>
         <textarea id="batch-links" rows="5" required placeholder="https://example.org/track.mp3"></textarea>

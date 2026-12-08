@@ -114,3 +114,9 @@ In Chromium, a one-second stereo test fixture produced a 24-bit stereo WAV at 48
 In **Batch tracks** on the [Vercel page](https://audiophile-lime-five.vercel.app/#batch), paste up to 20 individual track URLs, one per line. Direct media links must allow cross-origin browser requests. The browser encodes those tracks to separate 320 kbps MP3s at 48 kHz and packages completed files in one ZIP. A failed link leaves the other results available. The ZIP is limited to 100 MiB of MP3 files.
 
 YouTube video links form a queue. Open each track in the embedded converter and use the provider’s download control. The queue survives returning to Audiophile in the same tab. Download individual YouTube MP3s separately from the ZIP. Unzip the direct-link tracks, then import the MP3s into your player's sync software. Device compatibility has not been tested.
+
+### Find tracks by title and artist
+
+Open **Find downloadable tracks by title and artist** in [Batch tracks](https://audiophile-lime-five.vercel.app/#batch). Enter one title and artist per line, select the recording you want from each set of matches, and add the selected links to your batch. Audiophile uses Wikimedia Commons and shows the listed source and licence for each result. It includes credits for selected catalog tracks in `sources.txt` inside the ZIP.
+
+The catalog covers openly licensed or public-domain recordings listed on Commons. Search sends the titles to Wikimedia Commons and can return no match. Confirm the recording before downloading it and follow its licence terms. The YouTube queue is still a separate workflow.

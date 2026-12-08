@@ -1,3 +1,5 @@
+import { catalogSources } from "./catalog.js";
+
 const batch = document.querySelector("#batch");
 const batchForm = document.querySelector("#batch-form");
 const batchStatus = document.querySelector("#batch-status");
@@ -82,6 +84,7 @@ batchForm.addEventListener("submit", async event => {
   button.disabled = linksInput.disabled = authorization.disabled = true;
   const seen = new Set();
   const files = {};
+  const sources = [];
   let bytes = 0;
   const youtube = [];
   try {
@@ -109,6 +112,16 @@ batchForm.addEventListener("submit", async event => {
         bytes += mp3.size;
         const name = trackName(file, index);
         files[name] = new Uint8Array(await mp3.arrayBuffer());
+        const source = catalogSources.get(track.url.href);
+        if (source) {
+          sources.push(`${name}
+${source.title}
+${source.artist}
+${source.license} ${source.licenseUrl}
+${source.page}
+Converted to MP3 with Audiophile.
+`);
+        }
         item.textContent = `${name} ready.`;
       } catch (error) {
         item.textContent = `Track ${index}: ${error.message}`;
@@ -123,6 +136,7 @@ batchForm.addEventListener("submit", async event => {
     const completed = Object.keys(files).length;
     if (completed) {
       const { zipSync } = await import("./fflate.js");
+      if (sources.length) files["sources.txt"] = new TextEncoder().encode(sources.join("\n"));
       archiveUrl = URL.createObjectURL(new Blob([zipSync(files, { level: 0 })], { type: "application/zip" }));
       batchDownload.href = archiveUrl;
       batchDownload.hidden = false;

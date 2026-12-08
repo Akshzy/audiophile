@@ -70,3 +70,10 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
 #batch-form .button { justify-self: start; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
 #batch-form .button:disabled { opacity: .7; cursor: wait; }
 #batch-results li { margin-block: .45rem; }
+
+.catalog { margin: 1rem 0 1.5rem; max-width: 45rem; border: 1px solid var(--line); padding: 1rem; }
+.catalog summary { cursor: pointer; font-weight: 650; }
+#catalog-form { display: grid; gap: .65rem; }
+#catalog-titles { width: 100%; resize: vertical; background: #252620; color: var(--text); border: 1px solid var(--line); padding: .8rem; font: inherit; }
+#catalog-form .button, #catalog-add { justify-self: start; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+#catalog-results fieldset { margin-top: 1rem; border: 1px solid var(--line); }

@@ -108,3 +108,9 @@ In **Enhance audio** on the [Vercel page](https://audiophile-lime-five.vercel.ap
 Clarity EQ is a 1.5 dB peaking filter at 3 kHz (Q 0.7). The browser decodes at 48 kHz. Both previews are attenuated to a shared RMS level as needed, with a −1 dBFS sample-peak ceiling. The separate 24-bit PCM WAV download matches the enhanced preview without another MP3 encode. The measurements do not establish true peak or perceptual quality. The EQ changes tone and cannot restore information lost to compression.
 
 In Chromium, a one-second stereo test fixture produced a 24-bit stereo WAV at 48 kHz. The previews played and their RMS levels matched within 0.01 dB. The enhanced file measured −1.0 dBFS sample peak, and its 3 kHz tone gained 1.44 dB relative to 440 Hz.
+
+## Build a music batch for a portable player
+
+In **Batch tracks** on the [Vercel page](https://audiophile-lime-five.vercel.app/#batch), paste up to 20 individual track URLs, one per line. Direct media links must allow cross-origin browser requests. The browser encodes those tracks to separate 320 kbps MP3s at 48 kHz and packages completed files in one ZIP. A failed link leaves the other results available. The ZIP is limited to 100 MiB of MP3 files.
+
+YouTube video links form a queue. Open each track in the embedded converter and use the provider’s download control. The queue survives returning to Audiophile in the same tab. Download individual YouTube MP3s separately from the ZIP. Unzip the direct-link tracks, then import the MP3s into your player's sync software. Device compatibility has not been tested.

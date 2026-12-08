@@ -15,6 +15,7 @@ ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/lamejs.js": ("lamejs.js", "text/javascript; charset=utf-8"),
+    "/batch.js": ("batch.js", "text/javascript; charset=utf-8"),
     "/enhance.js": ("enhance.js", "text/javascript; charset=utf-8"),
     "/convert.js": ("convert.js", "text/javascript; charset=utf-8"),
     "/mp3-worker.js": ("mp3-worker.js", "text/javascript; charset=utf-8"),

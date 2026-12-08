@@ -64,3 +64,9 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
 #enhance-form .button:disabled { opacity: .7; cursor: wait; }
 .previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-top: 1rem; }
 .previews audio { display: block; width: 100%; }
+
+#batch-form { display: grid; gap: .65rem; max-width: 37rem; }
+#batch-links { width: 100%; min-height: 7rem; resize: vertical; background: #252620; color: var(--text); border: 1px solid var(--line); padding: .8rem; font: inherit; }
+#batch-form .button { justify-self: start; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+#batch-form .button:disabled { opacity: .7; cursor: wait; }
+#batch-results li { margin-block: .45rem; }

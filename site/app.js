@@ -30,8 +30,15 @@ function youtubeVideoId(url) {
   return /^[A-Za-z0-9_-]{11}$/.test(id ?? "") ? id : null;
 }
 
-async function convertLink(url) {
-  status.textContent = "Fetching media in your browser…";
+function openYouTubeWidget(id) {
+  const source = new URL("/v1/full", widgetOrigin);
+  source.searchParams.set("videoId", id);
+  widget.src = source.href;
+  widgetPanel.hidden = false;
+  status.textContent = "Choose MP3 in the external converter below.";
+}
+
+async function fetchMedia(url) {
   const response = await fetch(url, {
     credentials: "omit",
     referrerPolicy: "no-referrer",
@@ -52,9 +59,9 @@ async function convertLink(url) {
     chunks.push(chunk);
   }
   const name = new URL(url).pathname.split("/").pop() || "audio";
-  await convertMedia(new File(chunks, name, {
+  return new File(chunks, name, {
     type: response.headers.get("Content-Type") ?? "",
-  }), status);
+  });
 }
 
 form.addEventListener("submit", async (event) => {
@@ -74,11 +81,7 @@ form.addEventListener("submit", async (event) => {
       status.textContent = "Enter a link to a single YouTube video.";
       return;
     }
-    const source = new URL("/v1/full", widgetOrigin);
-    source.searchParams.set("videoId", id);
-    widget.src = source.href;
-    widgetPanel.hidden = false;
-    status.textContent = "Choose MP3 in the external converter below.";
+    openYouTubeWidget(id);
     return;
   }
 
@@ -94,7 +97,7 @@ form.addEventListener("submit", async (event) => {
     if (direct) {
       link.href = url.href;
       result.hidden = false;
-      await convertLink(url.href);
+      await convertMedia(await fetchMedia(url.href), status);
       return;
     }
     const response = await fetch("/acquire", {

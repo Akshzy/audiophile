@@ -8,10 +8,11 @@
   <script src="app.js" defer></script>
   <script src="convert.js" defer></script>
   <script src="enhance.js" defer></script>
+  <script type="module" src="batch.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="frame"><a class="brand" href="/">Audiophile</a><nav><a href="#enhance">Enhance audio</a> · <a href="#setup">CLI setup</a></nav></header>
+  <header class="frame"><a class="brand" href="/">Audiophile</a><nav><a id="batch-nav" href="#batch" hidden>Batch tracks</a> <a href="#enhance">Enhance audio</a> · <a href="#setup">CLI setup</a></nav></header>
   <main class="frame">
     <section class="hero">
       <div>
@@ -50,6 +51,20 @@
       <article><h2>Original</h2><p>Keep a byte-identical copy of the complete source file.</p></article>
       <article><h2>FLAC / ALAC</h2><p>Require identical decoded audio samples by default.</p></article>
       <article><h2>MP3 / AAC</h2><p>Export with LAME 320 kbps, LAME V0, or AAC in M4A.</p></article>
+    </section>
+    <section class="link-section" id="batch" hidden>
+      <h2>Build a music batch</h2>
+      <p>Paste up to 20 individual track links, one per line. Direct media links become separate MP3s in one ZIP. YouTube tracks open one at a time in the external converter.</p>
+      <form id="batch-form">
+        <label for="batch-links">Track links</label>
+        <textarea id="batch-links" rows="5" required placeholder="https://example.org/track.mp3"></textarea>
+        <label><input id="batch-authorized" type="checkbox" required> I have permission to download these tracks.</label>
+        <button class="button" type="submit">Prepare batch</button>
+        <p id="batch-status" class="form-status" role="status"></p>
+      </form>
+      <ul id="batch-results"></ul>
+      <a id="batch-download" class="button" download="audiophile-tracks.zip" hidden>Download MP3 ZIP ↓</a>
+      <p>Unzip the tracks, then import the MP3s into the software you use to sync your player.</p>
     </section>
     <section class="link-section" id="enhance">
       <h2>Enhance audio</h2>

@@ -2,9 +2,10 @@
   "name": "audiophile-web",
   "private": true,
   "scripts": {
-    "build": "node -e \"require('node:fs').copyFileSync('node_modules/@breezystack/lamejs/dist/lamejs.js', 'site/lamejs.js')\""
+    "build": "node -e \"require('node:fs').copyFileSync('node_modules/@breezystack/lamejs/dist/lamejs.js', 'site/lamejs.js'); require('node:fs').copyFileSync('node_modules/fflate/esm/browser.js', 'site/fflate.js')\""
   },
   "dependencies": {
-    "@breezystack/lamejs": "1.2.7"
+    "@breezystack/lamejs": "1.2.7",
+    "fflate": "0.8.2"
   }
 }

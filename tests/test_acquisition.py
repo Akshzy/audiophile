@@ -29,6 +29,18 @@ class AcquisitionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             acquisition_url("https://www.youtube.com/playlist?list=PLabc")
 
+    @patch("importlib.util.find_spec", return_value=True)
+    @patch("audiophile.engine.run")
+    def test_youtube_failure_reports_status_without_signed_url(self, command, _find_spec):
+        command.side_effect = RuntimeError("403 Forbidden https://cdn.invalid/?token=private")
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "archive"
+            with self.assertRaisesRegex(RuntimeError, "^YouTube audio download failed.*HTTP 403") as error:
+                acquire("https://youtu.be/0123456789A", directory, True)
+            self.assertNotIn("private", str(error.exception))
+            self.assertFalse(directory.exists())
+            self.assertEqual(command.call_args.args[-1], "https://www.youtube.com/watch?v=0123456789A")
+
     @patch("urllib.request.build_opener")
     def test_download_preserves_bytes_and_checks_response(self, opener):
         with tempfile.TemporaryDirectory() as tmp:

@@ -57,3 +57,10 @@ or `alac` for verified PCM-preserving M4A. For FLAC or ALAC, use
 report includes source and output properties and marks measured PCM changes.
 Redirect the CLI's JSON to a file to keep it with a conversion. Device testing
 and artwork transfer for converted files remain pending.
+
+## Restoration research
+
+The benchmark is offline and separate from the conversion and acquisition commands.
+It creates MP3, AAC and Opus test inputs from an authorized reference and can compare
+their decoded signals with an external model's output. See [the benchmark notes](docs/restoration.md)
+for the protocol, model provenance and measured results.

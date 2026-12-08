@@ -4,6 +4,7 @@ import re
 import tempfile
 import time
 from datetime import datetime, timezone
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -72,7 +73,7 @@ def download_direct(url, staging):
                     raise RuntimeError("The server returned an incomplete audio file.")
     except HTTPError as exc:
         raise RuntimeError(f"The audio server returned HTTP {exc.code}.") from None
-    except (URLError, TimeoutError) as exc:
+    except (URLError, TimeoutError, HTTPException):
         raise RuntimeError("Could not read the audio server over HTTPS.") from None
     return path
 
@@ -95,8 +96,17 @@ def download_youtube(url, staging):
             "--print", "after_move:filepath", "--no-simulate", "--", url,
         ).decode().strip()
     except RuntimeError as exc:
-        # The canonical watch URL contains only the public video ID.
-        raise RuntimeError(f"YouTube audio download failed. {exc}") from exc
+        # Downloader diagnostics can include signed CDN URLs.
+        detail = str(exc).casefold()
+        if "403 forbidden" in detail:
+            reason = "The network or source returned HTTP 403."
+        elif "timed out" in detail:
+            reason = "The network request timed out."
+        elif "requested format is not available" in detail:
+            reason = "No downloadable audio-only format was available."
+        else:
+            reason = "The video or its audio could not be retrieved."
+        raise RuntimeError(f"YouTube audio download failed. {reason}") from None
     if not filename:
         raise RuntimeError("YouTube did not return a downloadable audio-only file.")
     path = Path(filename)

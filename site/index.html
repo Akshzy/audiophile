@@ -14,15 +14,15 @@
     <section class="hero">
       <div>
         <h1>Keep the<br><em>original.</em></h1>
-        <p>Inspect, preserve, and convert audio with a local command-line tool. Your files stay on your computer.</p>
+        <p>Open audio from an authorized source or use the CLI to inspect, preserve, and convert your own files.</p>
         <form id="acquire">
-          <label for="video">YouTube video URL</label>
+          <label for="video">YouTube video or direct audio URL</label>
           <input id="video" type="url" placeholder="https://youtu.be/…" required>
-          <label id="permission" hidden><input id="authorized" type="checkbox"> I have permission to download this audio.</label>
-          <button class="button" id="submit" type="submit">Open in local Audiophile</button>
+          <label id="permission"><input id="authorized" type="checkbox" required> I have permission to download this audio.</label>
+          <button class="button" id="submit" type="submit">Get audio</button>
           <p id="status" role="status"></p>
         </form>
-        <p id="local-hint"><strong>First time?</strong> <a href="#setup">Download and start the local app</a> before opening your link. Leave its terminal window running.</p>
+        <p id="open-audio" hidden><a id="audio-link" rel="noopener noreferrer" target="_blank">Open audio file ↓</a></p>
       </div>
       <div class="record" aria-hidden="true"><div class="label"><div></div></div></div>
     </section>
@@ -35,15 +35,11 @@
       <h2>Get started</h2>
       <p>Unzip the download, open a terminal in the extracted folder, and make sure Python 3.11+, FFmpeg, and FFprobe are on your PATH.</p>
       <a class="button" href="https://audiophile-lime-five.vercel.app/audiophile.zip" download>Download Audiophile ↓</a>
-      <p>To use the YouTube form, install the optional adapter and use Node.js 22+ or Deno 2.3+ on your PATH. Start the app from the extracted folder and leave the terminal open.</p>
-      <pre><code>python -m pip install -r requirements.txt
-python -m audiophile.web</code></pre>
-      <p>Open <a href="http://127.0.0.1:8765/">the local Audiophile app</a> or return to the form above. Files are saved in the project’s <code>downloads/</code> folder.</p>
       <h2>Convert an existing file</h2>
       <pre><code>python -m audiophile inspect input.wav
 python -m audiophile convert input.wav archive/input.wav --format original
 python -m audiophile convert input.wav listening/input.flac --format flac</code></pre>
-      <p>The download includes the README, tests, and restoration benchmark notes. Direct HTTPS acquisition was tested with licensed audio. Successful YouTube acquisition remains unverified.</p>
+      <p>The download includes the README, tests, and restoration benchmark notes. The web form opens direct HTTPS audio links. YouTube availability depends on whether YouTube provides a stream to Vercel.</p>
     </section>
   </main>
   <footer class="frame"><span>Audiophile</span><a href="https://audiophile-lime-five.vercel.app/audiophile.zip" download>Download source and docs ↓</a></footer>

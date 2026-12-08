@@ -1,41 +1,60 @@
-const localOrigin = "http://127.0.0.1:8765";
-const local = window.location.origin === localOrigin;
+const local = window.location.origin === "http://127.0.0.1:8765";
 const form = document.querySelector("#acquire");
 const video = document.querySelector("#video");
 const submit = document.querySelector("#submit");
 const status = document.querySelector("#status");
 const authorized = document.querySelector("#authorized");
+const result = document.querySelector("#open-audio");
+const link = document.querySelector("#audio-link");
+const youtubeHosts = new Set(["youtu.be", "youtube.com", "www.youtube.com",
+  "m.youtube.com", "music.youtube.com"]);
+const audioExtension = /\.(aac|aiff?|alac|flac|m4a|mp3|oga|ogg|opus|wav|webm|wma|wv)$/i;
 
 if (local) {
-  document.querySelector("#permission").hidden = false;
-  document.querySelector("#local-hint").hidden = true;
   submit.textContent = "Download audio";
-  authorized.required = true;
-  video.value = new URLSearchParams(location.hash.slice(1)).get("url") ?? "";
-  if (location.hash) history.replaceState(null, "", location.pathname);
+}
+
+function showAudio(url) {
+  link.href = url;
+  result.hidden = false;
+  status.textContent = "Open the audio file, then save it using your browser.";
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const url = video.value.trim();
-  if (!local) {
-    const address = localOrigin + "/#" + new URLSearchParams({ url });
-    window.open(address, "_blank", "noopener");
-    status.textContent = "If the new tab says it can’t connect, start the local app using the setup instructions below, then try again.";
+  result.hidden = true;
+  const url = new URL(video.value.trim());
+  if (url.protocol !== "https:" || url.username || url.password) {
+    status.textContent = "Enter an HTTPS address without embedded credentials.";
     return;
   }
+  if (!youtubeHosts.has(url.hostname) && !local) {
+    if (!audioExtension.test(url.pathname)) {
+      status.textContent = "Enter a YouTube video URL or a direct HTTPS audio file URL.";
+      return;
+    }
+    showAudio(url.href);
+    return;
+  }
+
   submit.disabled = true;
-  status.textContent = "Downloading and verifying audio…";
+  status.textContent = local ? "Downloading and verifying audio…" : "Checking for an audio stream…";
   try {
-    const response = await fetch("/acquire", {
+    const response = await fetch(local ? "/acquire" : "/api/youtube", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url, authorized: authorized.checked }),
+      body: JSON.stringify({ url: url.href, authorized: authorized.checked }),
     });
     const data = await response.json();
-    status.textContent = response.ok ? `Saved to ${data.path}` : data.error;
+    if (!response.ok) {
+      status.textContent = data.error ?? "No audio stream was available.";
+    } else if (local) {
+      status.textContent = `Saved to ${data.path}`;
+    } else {
+      showAudio(data.url);
+    }
   } catch {
-    status.textContent = "The local app did not respond. Check the terminal and try again.";
+    status.textContent = "Audiophile did not receive a response. Try again.";
   } finally {
     submit.disabled = false;
   }

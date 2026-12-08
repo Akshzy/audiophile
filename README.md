@@ -2,12 +2,11 @@
 
 # Audiophile
 
-**Keep the original.**
+### Keep the original.
 
-Inspect, preserve, and convert audio with a local command-line tool.
-Your audio stays on your computer while you inspect or convert it.
+A local command-line tool for inspecting, preserving, and converting audio.
 
-[Project site](https://audiophile-lime-five.vercel.app/) · [Download the CLI](https://audiophile-lime-five.vercel.app/audiophile.zip) · [Restoration research](docs/restoration.md)
+**[Download Audiophile](https://audiophile-lime-five.vercel.app/audiophile.zip)** · [Project site](https://audiophile-lime-five.vercel.app/) · [Benchmarks](docs/restoration.md)
 
 </div>
 
@@ -15,64 +14,70 @@ Your audio stays on your computer while you inspect or convert it.
 
 ## Quick start
 
-Install **Python 3.11+**, **FFmpeg**, and **FFprobe**, then make sure they are on your PATH. For MP3 export, use an FFmpeg build with **libmp3lame**. Unzip the download or clone the repository, then run these commands from the project folder.
+Install **Python 3.11+**, **FFmpeg**, and **FFprobe**. Make sure they’re on your PATH, then open a terminal in the extracted download or cloned repository.
 
 ```sh
-# Inspect codec, sample rate, channels, duration, and tags
 python -m audiophile inspect input.wav
-
-# Save a byte-for-byte copy
 python -m audiophile convert input.wav archive/input.wav --format original
-
-# Export the first audio stream to FLAC
 python -m audiophile convert input.wav listening/input.flac --format flac
 ```
 
-## Choose an export format
+The first command shows what’s in the file. The second makes a byte-identical archive copy. The third exports the audio to FLAC and checks that the decoded samples match. Inspection and conversion run entirely on your computer.
 
-| Format | Output | What it preserves |
-| --- | --- | --- |
-| `original` | Same extension as the input | Every byte, including artwork, metadata, and additional streams |
-| `remux` | Compatible container chosen by the output extension | Copies the first audio stream and requires exact decoded PCM |
-| `flac` · `alac` | `.flac` · `.m4a` | Requires exact decoded PCM from the first audio stream by default |
-| `mp3` · `mp3-v0` | `.mp3` | Encodes with LAME at 320 kbps or V0 variable bitrate |
-| `aac` | `.m4a` | Encodes with AAC at 256 kbps |
+## Pick a format
 
-All exports reject changes to the sample rate or channel count. Converted files carry container tags where supported by FFmpeg. Use `--allow-quantization` with FLAC or ALAC if you accept reduced sample precision. Converting a lossy source to FLAC or ALAC cannot recover information lost during the original encoding.
+| I want to… | Use | What happens |
+| :--- | :--- | :--- |
+| Archive the whole file | `original` | Keeps every byte, including tags, artwork, and additional streams. Keep the source extension. |
+| Move the audio to another container | `remux` | Copies the first audio stream and verifies decoded samples. The output extension must name a compatible container. |
+| Keep the decoded samples | `flac` or `alac` | Exports the first audio stream to FLAC or M4A. Requires an exact match by default. |
+| Export an MP3 | `mp3` or `mp3-v0` | Adds lossy encoding with LAME at 320 kbps or V0 variable bitrate. Requires FFmpeg with libmp3lame. |
+| Export AAC | `aac` | Adds lossy encoding at 256 kbps in M4A. |
 
-Each conversion prints a JSON report with source and output properties, SHA-256 digests for the files and decoded PCM, and any measured PCM change. Save that report by redirecting standard output to a file. Existing destinations are protected against overwrite. Publishing an export requires a filesystem that supports hard links.
+<details>
+<summary>Export checks and reports</summary>
+
+Conversions reject changes to sample rate or channel count and protect existing destinations from overwrite. The output filesystem must support hard links. Container tags carry over where FFmpeg supports them.
+
+Pass `--allow-quantization` with FLAC or ALAC if you accept reduced sample precision. A lossless export cannot recover information lost in earlier encoding.
+
+Each conversion prints a JSON report with source and output properties, file and decoded PCM SHA-256 hashes, and any measured PCM change. Redirect standard output to a file to keep the report.
+
+</details>
 
 ## Acquire audio
 
-Audiophile accepts direct HTTPS URLs that end in an audio file extension and supports a YouTube adapter through optional `yt-dlp`. Only acquire media when you have permission and the source terms allow it.
+Use a direct HTTPS audio URL or install the optional YouTube adapter. Only download media you have permission to acquire and that the source terms allow.
 
 ```sh
-# Optional dependency for YouTube
 python -m pip install -r requirements.txt
 python -m audiophile acquire 'https://youtu.be/VIDEO_ID' downloads/track --authorized
 ```
 
-Choose a new destination directory. The CLI shows download and verification progress and decodes the first audio stream before publishing the original file. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to cancel.
+Choose a new destination directory. For a direct HTTPS URL with an audio file extension, use the same command with the direct URL and skip the dependency install. Audiophile reports progress and decodes the first audio stream before saving the original download. Press **Ctrl+C** to cancel.
 
-The accompanying `provenance.json` records the source host, adapter, timestamp, audio properties, and file and PCM hashes. It includes the public video ID for YouTube and omits direct URL paths and queries because they can contain credentials. An abrupt termination during publication can leave the manifest without its audio file.
+<details>
+<summary>What the provenance file records</summary>
 
-## Verification and research
+`provenance.json` records the source host, adapter, timestamp, audio properties, file and PCM hashes, and the public video ID for YouTube. Direct URL paths and queries are omitted because they can contain credentials. An abrupt termination during publication can leave the manifest without its audio file.
 
-| Area | Verified result |
-| --- | --- |
-| Lossless export | Generated 24-bit stereo fixtures matched decoded PCM after remux, FLAC, and ALAC. A full music FLAC also matched after ALAC export and retained its title and artist tags. |
-| Original copy | Concurrent exports left one byte-identical result. A live direct HTTPS Vorbis download and its original copy also shared the same file hash. |
-| YouTube | The failure path cleaned up its destination after the proxy returned HTTP 403. Successful live acquisition remains unverified. |
-| Restoration | Apollo ran on CPU in a separate benchmark. Its outputs increased sample error on both channels in all six comparisons, and the CLI has no restoration mode. [Benchmark notes](docs/restoration.md) |
+</details>
 
-The lab tests do not establish listening quality or hardware playback compatibility. macOS and Windows validation and artwork transfer during conversion remain pending.
+## Tested so far
 
-Run the suite locally from the project folder. Install NumPy separately to include the optional benchmark test.
+- **Preservation.** Generated 24-bit stereo files matched decoded PCM after remux, FLAC, and ALAC. A complete music FLAC also matched after ALAC export and kept its title and artist tags. Concurrent original exports left a single byte-identical copy. [Music test source](https://commons.wikimedia.org/wiki/File:Alexi_Action_-_I_Am_Robot_(dark_synthwave).flac)
+- **Acquisition.** A live HTTPS Vorbis download and its original copy shared the same file hash. The YouTube attempt cleaned up after a proxy HTTP 403. Successful live YouTube acquisition remains unverified. [HTTPS test source](https://commons.wikimedia.org/wiki/File:Example.ogg)
+- **Restoration.** Apollo ran on CPU outside Audiophile and increased sample error in all six comparisons. The CLI has no restoration mode. [Benchmark notes](docs/restoration.md)
+
+macOS, Windows, physical player compatibility, listening quality, and artwork transfer during conversion remain unverified.
+
+<details>
+<summary>Run the tests</summary>
+
+Install NumPy separately to include the optional benchmark test.
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-Direct HTTPS smoke test used [Example.ogg from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Example.ogg).
-
-The lossless music test used [Alexi Action, I Am Robot](https://commons.wikimedia.org/wiki/File:Alexi_Action_-_I_Am_Robot_(dark_synthwave).flac).
+</details>

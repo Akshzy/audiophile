@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Audiophile is a local command-line tool for preserving, inspecting, and converting audio.">
+  <title>Audiophile — Keep the original.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="frame"><a class="brand" href="/">Audiophile</a><a href="#setup">Setup ↓</a></header>
+  <main class="frame">
+    <section class="hero">
+      <div>
+        <h1>Keep the<br><em>original.</em></h1>
+        <p>Inspect, preserve, and convert audio with a local command-line tool. Your files stay on your computer.</p>
+        <a class="button" href="audiophile.zip" download>Download the CLI <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="record" aria-hidden="true"><div class="label"><div></div></div></div>
+    </section>
+    <section class="details" aria-label="Export formats">
+      <article><h2>Original</h2><p>Keep a byte-identical copy of the complete source file.</p></article>
+      <article><h2>FLAC / ALAC</h2><p>Require identical decoded audio samples by default.</p></article>
+      <article><h2>MP3 / AAC</h2><p>Export with LAME 320 kbps, LAME V0, or AAC in M4A.</p></article>
+    </section>
+    <section class="setup" id="setup">
+      <h2>Get started</h2>
+      <p>Unzip the download, open a terminal in the extracted folder, and make sure Python 3.11+, FFmpeg, and FFprobe are on your PATH.</p>
+      <pre><code>python -m audiophile inspect input.wav
+python -m audiophile convert input.wav archive/input.wav --format original
+python -m audiophile convert input.wav listening/input.flac --format flac</code></pre>
+      <p>The download includes the README, tests, and restoration benchmark notes. Direct HTTPS acquisition was tested with licensed audio. Successful YouTube acquisition remains unverified.</p>
+    </section>
+  </main>
+  <footer class="frame"><span>Audiophile</span><a href="audiophile.zip" download>Download source and docs ↓</a></footer>
+</body>
+</html>

@@ -6,12 +6,28 @@ const status = document.querySelector("#status");
 const authorized = document.querySelector("#authorized");
 const result = document.querySelector("#open-audio");
 const link = document.querySelector("#audio-link");
+const widget = document.querySelector("#youtube-widget");
+const widgetPanel = document.querySelector("#youtube-panel");
+const widgetOrigin = "https://embed.dlsrv.online";
 const youtubeHosts = new Set(["youtu.be", "youtube.com", "www.youtube.com",
   "m.youtube.com", "music.youtube.com"]);
 const audioExtension = /\.(aac|aiff?|alac|flac|m4a|m4v|mp3|mp4|oga|ogg|opus|wav|webm|wma|wv)$/i;
 
 if (local) {
   submit.textContent = "Download audio";
+}
+
+function youtubeVideoId(url) {
+  let id;
+  if (url.hostname === "youtu.be") {
+    id = url.pathname.slice(1);
+  } else if (url.pathname === "/watch") {
+    const ids = url.searchParams.getAll("v");
+    if (ids.length === 1) id = ids[0];
+  } else {
+    id = url.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)$/)?.[1];
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id ?? "") ? id : null;
 }
 
 async function convertLink(url) {
@@ -44,19 +60,36 @@ async function convertLink(url) {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   result.hidden = true;
+  widgetPanel.hidden = true;
+  widget.removeAttribute("src");
+  if (!authorized.checked) return;
   const url = new URL(video.value.trim());
   if (url.protocol !== "https:" || url.username || url.password) {
     status.textContent = "Enter an HTTPS address without embedded credentials.";
     return;
   }
-  const direct = !local && !youtubeHosts.has(url.hostname);
+  if (!local && youtubeHosts.has(url.hostname)) {
+    const id = youtubeVideoId(url);
+    if (!id) {
+      status.textContent = "Enter a link to a single YouTube video.";
+      return;
+    }
+    const source = new URL("/v1/full", widgetOrigin);
+    source.searchParams.set("videoId", id);
+    widget.src = source.href;
+    widgetPanel.hidden = false;
+    status.textContent = "Choose MP3 in the external converter below.";
+    return;
+  }
+
+  const direct = !local;
   if (direct && !audioExtension.test(url.pathname)) {
     status.textContent = "Enter a YouTube video URL or a direct HTTPS media file URL.";
     return;
   }
 
   submit.disabled = true;
-  status.textContent = local ? "Downloading and verifying audio…" : "Checking for an audio stream…";
+  status.textContent = local ? "Downloading and verifying audio…" : "Fetching media in your browser…";
   try {
     if (direct) {
       link.href = url.href;
@@ -64,7 +97,7 @@ form.addEventListener("submit", async (event) => {
       await convertLink(url.href);
       return;
     }
-    const response = await fetch(local ? "/acquire" : "/api/youtube", {
+    const response = await fetch("/acquire", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url: url.href, authorized: authorized.checked }),
@@ -72,12 +105,8 @@ form.addEventListener("submit", async (event) => {
     const data = await response.json();
     if (!response.ok) {
       status.textContent = data.error ?? "No audio stream was available.";
-    } else if (local) {
-      status.textContent = `Saved to ${data.path}`;
     } else {
-      link.href = data.url;
-      result.hidden = false;
-      await convertLink(data.url);
+      status.textContent = `Saved to ${data.path}`;
     }
   } catch (error) {
     status.textContent = error instanceof SyntaxError ? "Audiophile did not receive a response. Try again." : error.message;

@@ -29,14 +29,20 @@
     </section>
     <section class="link-section" aria-labelledby="link-heading">
         <h2 id="link-heading">Use an audio link</h2>
-        <p>Convert a direct media link when its host allows browser downloads. YouTube links depend on YouTube allowing the Vercel server to retrieve the stream.</p>
+        <p>Convert a direct media link in your browser. For YouTube, submitting the form shares the video ID with the external dlsrv.online converter.</p>
         <form id="acquire">
           <label for="video">YouTube video or direct media URL</label>
           <input id="video" type="url" placeholder="https://youtu.be/…" required>
           <label id="permission"><input id="authorized" type="checkbox" required> I have permission to download this audio.</label>
-          <button class="button" id="submit" type="submit">Convert link to MP3</button>
+          <button class="button" id="submit" type="submit">Continue</button>
           <p id="status" class="form-status" role="status"></p>
         </form>
+        <div id="youtube-panel" hidden>
+          <p>External converter by dlsrv.online. Downloads are handled by the provider and may open its download page.</p>
+          <iframe id="youtube-widget" title="External YouTube converter"
+            referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-top-navigation-by-user-activation"
+            height="520"></iframe>
+        </div>
         <p id="open-audio" hidden><a id="audio-link" rel="noopener noreferrer" target="_blank">Open source file ↗</a></p>
     </section>
     <section class="details" aria-label="Export formats">
@@ -52,7 +58,7 @@
       <pre><code>python -m audiophile inspect input.wav
 python -m audiophile convert input.wav archive/input.wav --format original
 python -m audiophile convert input.wav listening/input.flac --format flac</code></pre>
-      <p>The download includes the README, tests, and restoration benchmark notes. The web form converts supported direct HTTPS media links. YouTube availability depends on whether YouTube provides a stream to Vercel.</p>
+      <p>The download includes the README, tests, and restoration benchmark notes. The web form converts supported direct HTTPS media links. YouTube links open the external converter inside the page.</p>
     </section>
   </main>
   <footer class="frame"><span>Audiophile</span><a href="https://audiophile-lime-five.vercel.app/audiophile.zip" download>Download source and docs ↓</a></footer>

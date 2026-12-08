@@ -19,7 +19,9 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const url = video.value.trim();
   if (!local) {
-    location.href = localOrigin + "/#" + new URLSearchParams({ url });
+    const address = localOrigin + "/#" + new URLSearchParams({ url });
+    window.open(address, "_blank", "noopener");
+    status.textContent = "If the new tab says it can’t connect, start the local app using the setup instructions below, then try again.";
     return;
   }
   submit.disabled = true;

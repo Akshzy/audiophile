@@ -86,11 +86,11 @@ python -m unittest discover -s tests -v
 
 ## Paste a YouTube link
 
-Start the local app from an extracted Audiophile download or a Git checkout.
+Start the local app from an extracted Audiophile download or a Git checkout. For YouTube, make sure Node.js 22+ or Deno 2.3+ is on your PATH.
 
 ```sh
 python -m pip install -r requirements.txt
 python -m audiophile.web
 ```
 
-Open [Audiophile on your computer](http://127.0.0.1:8765/), paste a YouTube video URL, and confirm you have permission to download it. The Vercel form can also open the local app with the URL filled in. The local app saves the acquired audio and provenance file under `downloads/`. Conversion remains available through the CLI.
+Open [Audiophile on your computer](http://127.0.0.1:8765/), paste a YouTube video URL, and confirm you have permission to download it. Keep the terminal open while using the app. The Vercel form opens a separate local tab with the URL filled in. If that tab says it cannot connect, start the local app and try again. The local app saves the acquired audio and provenance file under `downloads/`. Conversion remains available through the CLI.

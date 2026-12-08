@@ -22,7 +22,7 @@
           <button class="button" id="submit" type="submit">Open in local Audiophile</button>
           <p id="status" role="status"></p>
         </form>
-        <p id="local-hint">Start Audiophile on your computer first. <a href="#setup">Setup instructions</a></p>
+        <p id="local-hint"><strong>First time?</strong> <a href="#setup">Download and start the local app</a> before opening your link. Leave its terminal window running.</p>
       </div>
       <div class="record" aria-hidden="true"><div class="label"><div></div></div></div>
     </section>
@@ -35,7 +35,7 @@
       <h2>Get started</h2>
       <p>Unzip the download, open a terminal in the extracted folder, and make sure Python 3.11+, FFmpeg, and FFprobe are on your PATH.</p>
       <a class="button" href="https://audiophile-lime-five.vercel.app/audiophile.zip" download>Download Audiophile ↓</a>
-      <p>To use the YouTube form, install the optional adapter and start the local app.</p>
+      <p>To use the YouTube form, install the optional adapter and use Node.js 22+ or Deno 2.3+ on your PATH. Start the app from the extracted folder and leave the terminal open.</p>
       <pre><code>python -m pip install -r requirements.txt
 python -m audiophile.web</code></pre>
       <p>Open <a href="http://127.0.0.1:8765/">the local Audiophile app</a> or return to the form above. Files are saved in the project’s <code>downloads/</code> folder.</p>

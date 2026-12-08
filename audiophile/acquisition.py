@@ -89,7 +89,7 @@ def download_youtube(url, staging):
     try:
         filename = run(
             sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-plugin-dirs",
-            "--no-playlist", "--no-cache-dir", "--format", "bestaudio",
+            "--no-playlist", "--no-cache-dir", "--js-runtimes", "node", "--format", "bestaudio",
             "--extractor-retries", "1", "--retries", "1", "--socket-timeout", "20",
             "--max-filesize", str(MAX_DOWNLOAD), "--no-progress",
             "--output", str(staging / "source.%(ext)s"),
@@ -100,6 +100,12 @@ def download_youtube(url, staging):
         detail = str(exc).casefold()
         if "403 forbidden" in detail:
             reason = "The network or source returned HTTP 403."
+        elif "no supported javascript runtime" in detail or "challenge solving failed" in detail:
+            reason = "Install Node.js 22+ or Deno 2.3+ and update the dependencies from requirements.txt."
+        elif "sign in" in detail or "login required" in detail:
+            reason = "YouTube requires sign-in for this request. The local app uses public video access."
+        elif "video unavailable" in detail or "private video" in detail:
+            reason = "YouTube reported that this video is unavailable."
         elif "timed out" in detail:
             reason = "The network request timed out."
         elif "requested format is not available" in detail:

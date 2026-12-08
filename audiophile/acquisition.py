@@ -1,7 +1,9 @@
+import json
 import os
 import re
 import tempfile
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -106,7 +108,7 @@ def download_youtube(url, staging):
 
 
 def acquire(url, directory, authorized=False, *, progress=None):
-    from .engine import pcm_hash
+    from .engine import audio_summary, file_hash, inspect, pcm_hash
 
     if not authorized:
         raise ValueError("Confirm permission to download this recording first.")
@@ -122,14 +124,32 @@ def acquire(url, directory, authorized=False, *, progress=None):
         path = download(url, Path(tmp))
         if progress:
             progress("Verifying downloaded audio")
-        pcm_hash(path)
-        with path.open("rb+") as stream:
-            os.fsync(stream.fileno())
+        manifest = {
+            "schema_version": 1,
+            "acquired_at": datetime.now(timezone.utc).isoformat(),
+            "adapter": kind,
+            "source_host": urlsplit(url).hostname,
+            "file": path.name,
+            "sha256": file_hash(path),
+            "decoded_pcm_sha256": pcm_hash(path),
+            "audio": audio_summary(inspect(path)),
+        }
+        if kind == "youtube":
+            manifest["video_id"] = urlsplit(url).query.removeprefix("v=")
+        staged_manifest = Path(tmp) / "provenance.json"
+        staged_manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        for item in (path, staged_manifest):
+            with item.open("rb+") as stream:
+                os.fsync(stream.fileno())
         directory.mkdir()
         target = directory / path.name
+        manifest_target = directory / staged_manifest.name
         try:
+            os.link(staged_manifest, manifest_target)
             os.link(path, target)
         except BaseException:
+            target.unlink(missing_ok=True)
+            manifest_target.unlink(missing_ok=True)
             directory.rmdir()
             raise
     return target

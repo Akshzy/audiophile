@@ -9,12 +9,20 @@ from pathlib import Path
 from .acquisition import acquire
 
 
+LOCAL_INPUT = (
+    "-protocol_whitelist", "file",
+    "-format_whitelist",
+    "aac,aiff,alac,ape,asf,flac,matroska,webm,mov,mp4,m4a,3gp,3g2,mj2,"
+    "mp3,ogg,wav,w64,wv,mpegts,mpeg,avi",
+)
+
 FORMATS = {
     "original": (None, ()),
     "remux": (None, ("-c:a", "copy")),
     "flac": (".flac", ("-c:a", "flac", "-sample_fmt", "s32")),
     "alac": (".m4a", ("-c:a", "alac", "-sample_fmt", "s32p")),
     "mp3": (".mp3", ("-c:a", "libmp3lame", "-b:a", "320k")),
+    "mp3-v0": (".mp3", ("-c:a", "libmp3lame", "-q:a", "0")),
     "aac": (".m4a", ("-c:a", "aac", "-b:a", "256k")),
 }
 
@@ -41,7 +49,7 @@ def local_file(path):
 def inspect(path):
     path = local_file(path)
     data = json.loads(run(
-        "ffprobe", "-v", "error", "-protocol_whitelist", "file",
+        "ffprobe", "-v", "error", *LOCAL_INPUT,
         "-select_streams", "a:0", "-show_streams", "-show_format",
         "-of", "json", str(path), timeout=30,
     ))
@@ -58,12 +66,21 @@ def inspect(path):
     }
 
 
+def audio_summary(probe):
+    fields = (
+        "codec_name", "sample_rate", "channels", "channel_layout", "bit_rate",
+        "duration", "bits_per_raw_sample", "container", "container_bit_rate",
+        "container_duration", "tags", "container_tags",
+    )
+    return {field: probe[field] for field in fields if field in probe}
+
+
 def pcm_hash(path):
     # Float64 represents all signed 32-bit PCM values exactly and preserves
     # differences that conversion to signed integer could hide on float sources.
     return run(
         "ffmpeg", "-nostdin", "-v", "error", "-xerror",
-        "-protocol_whitelist", "file", "-i", str(local_file(path)),
+        *LOCAL_INPUT, "-i", str(local_file(path)),
         "-map", "0:a:0", "-c:a", "pcm_f64le", "-f", "hash", "-hash", "sha256", "-",
     ).decode().strip().split("=", 1)[1]
 
@@ -73,12 +90,14 @@ def file_hash(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def export(source, destination, mode):
+def export(source, destination, mode, *, allow_pcm_change=False):
     source, destination = local_file(source), Path(destination).absolute()
     if os.path.lexists(destination):
         raise FileExistsError(destination)
     if mode not in FORMATS:
         raise ValueError(f"Unsupported output format: {mode}")
+    if allow_pcm_change and mode not in {"flac", "alac"}:
+        raise ValueError("PCM quantization is only configurable for FLAC and ALAC.")
     extension, encoder = FORMATS[mode]
     if mode == "original":
         extension = source.suffix.lower()
@@ -103,7 +122,7 @@ def export(source, destination, mode):
         else:
             run(
                 "ffmpeg", "-nostdin", "-v", "error", "-xerror",
-                "-protocol_whitelist", "file", "-i", str(snapshot),
+                *LOCAL_INPUT, "-i", str(snapshot),
                 "-map", "0:a:0", "-map_metadata", "0", *encoder, str(output),
             )
             result, after = inspect(output), pcm_hash(output)
@@ -112,7 +131,8 @@ def export(source, destination, mode):
             if original[field] != result[field]:
                 raise RuntimeError(f"Export would change {field}. Choose another format.")
         pcm_equal = before == after
-        if mode in {"remux", "flac", "alac"} and not pcm_equal:
+        require_exact = mode == "remux" or (mode in {"flac", "alac"} and not allow_pcm_change)
+        if require_exact and not pcm_equal:
             raise RuntimeError(
                 "Export changes decoded PCM. Choose original to preserve the input."
             )
@@ -128,7 +148,10 @@ def export(source, destination, mode):
             "source_pcm_sha256": before,
             "output_pcm_sha256": after,
             "decoded_pcm_equal": pcm_equal,
-            "additional_lossy_encoding": mode in {"mp3", "aac"},
+            "additional_lossy_encoding": mode in {"mp3", "mp3-v0", "aac"},
+            "pcm_quantized": mode in {"flac", "alac"} and not pcm_equal,
+            "source_audio": audio_summary(original),
+            "output_audio": audio_summary(result),
             "source_lossless_not_established": True,
             "enhancement_applied": False,
         }

@@ -43,3 +43,17 @@ original export had the same file SHA-256
 The YouTube negative smoke test reached yt-dlp, which received HTTP 403 from the
 proxy before extraction. It left no destination directory. Successful live YouTube
 acquisition remains unverified.
+
+Each acquisition writes `provenance.json` with the adapter, source host, timestamp,
+file and decoded PCM hashes, and measured audio properties. For YouTube it also
+records the public video ID. Direct URL paths and queries are omitted because
+they can contain credentials. The file and manifest are published as individually
+complete files. An abrupt termination during publication can leave a manifest
+without its audio file.
+
+For portable players, select `mp3` for constant 320 kbps, `mp3-v0` for LAME V0,
+or `alac` for verified PCM-preserving M4A. For FLAC or ALAC, use
+`--allow-quantization` only if you accept reduced sample precision. The JSON
+report includes source and output properties and marks measured PCM changes.
+Redirect the CLI's JSON to a file to keep it with a conversion. Device testing
+and artwork transfer for converted files remain pending.

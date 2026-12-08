@@ -1,4 +1,6 @@
+import hashlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -40,6 +42,11 @@ class AcquisitionTests(unittest.TestCase):
             progress = []
             result = acquire(url, destination, True, progress=progress.append)
             self.assertEqual(result.read_bytes(), data)
+            manifest_text = (destination / "provenance.json").read_text()
+            manifest = json.loads(manifest_text)
+            self.assertEqual(manifest["sha256"], hashlib.sha256(data).hexdigest())
+            self.assertEqual(manifest["audio"]["codec_name"], "pcm_s16le")
+            self.assertNotIn("private", manifest_text)
             self.assertEqual(progress, ["Downloading audio", "Verifying downloaded audio"])
             with self.assertRaises(FileExistsError):
                 acquire(url, destination, True)

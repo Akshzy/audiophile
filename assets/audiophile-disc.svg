@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Audiophile vinyl record</title>
+  <defs>
+    <linearGradient id="vinyl" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#45433a"/>
+      <stop offset=".48" stop-color="#171814"/>
+      <stop offset="1" stop-color="#34342b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="59" fill="url(#vinyl)" stroke="#777162" stroke-width="2"/>
+  <g fill="none" stroke="#8e8878" stroke-opacity=".38">
+    <circle cx="64" cy="64" r="53"/>
+    <circle cx="64" cy="64" r="47"/>
+    <circle cx="64" cy="64" r="41"/>
+    <circle cx="64" cy="64" r="35"/>
+    <circle cx="64" cy="64" r="29"/>
+  </g>
+  <g fill="none" stroke="#d5c6a6" stroke-linecap="round" stroke-opacity=".7" stroke-width="2">
+    <path d="M20 55a45 45 0 0 1 27-33M25 62a39 39 0 0 1 17-29"/>
+    <path d="M108 73a45 45 0 0 1-27 33M103 66a39 39 0 0 1-17 29"/>
+  </g>
+  <circle cx="64" cy="64" r="23" fill="#ffb774"/>
+  <circle cx="64" cy="64" r="19" fill="none" stroke="#824e32" stroke-opacity=".65"/>
+  <circle cx="64" cy="64" r="4" fill="#24221b"/>
+</svg>

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/audiophile-disc.svg" alt="Audiophile vinyl record logo" width="96" height="96">
+
 # Audiophile
 
 ### Keep the original.

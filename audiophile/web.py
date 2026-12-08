@@ -14,6 +14,9 @@ SITE = Path(__file__).resolve().parent.parent / "site"
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/lamejs.js": ("lamejs.js", "text/javascript; charset=utf-8"),
+    "/convert.js": ("convert.js", "text/javascript; charset=utf-8"),
+    "/mp3-worker.js": ("mp3-worker.js", "text/javascript; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/audiophile.zip": ("audiophile.zip", "application/zip"),
 }
@@ -26,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; media-src 'self' blob:; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(body)
 

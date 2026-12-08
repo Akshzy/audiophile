@@ -4,3 +4,6 @@ downloads/
 *.pyc
 .vercel/
 site/audiophile.zip
+
+node_modules/
+site/lamejs.js

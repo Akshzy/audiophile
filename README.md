@@ -84,6 +84,10 @@ python -m unittest discover -s tests -v
 
 </details>
 
+## Convert MP4 to MP3 on the web
+
+On the [Vercel page](https://audiophile-lime-five.vercel.app/), choose an MP4, select **Convert to MP3**, then download the result. The browser decodes the file and encodes a 320 kbps MP3 at 48 kHz without uploading the video. The converter accepts mono and stereo files up to 100 MiB and 10 minutes when the browser supports the input audio codec. It uses [LAME.js 1.2.7](https://github.com/shijinyu/lamejs) under LGPL-3.0.
+
 ## Paste an audio link
 
 The [Vercel page](https://audiophile-lime-five.vercel.app/) opens direct HTTPS audio files in the browser. For YouTube it asks a Vercel function to resolve an audio-only link. YouTube can deny requests from Vercel or require sign-in. Use these paths only for media you are permitted to download.

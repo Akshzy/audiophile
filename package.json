@@ -1,0 +1,10 @@
+{
+  "name": "audiophile-web",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"require('node:fs').copyFileSync('node_modules/@breezystack/lamejs/dist/lamejs.js', 'site/lamejs.js')\""
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7"
+  }
+}

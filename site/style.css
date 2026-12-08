@@ -46,3 +46,12 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
 #status { margin: 0; overflow-wrap: anywhere; }
 #status:empty { display: none; }
 #local-hint { font-size: .9rem; }
+
+#convert { display: grid; gap: .65rem; max-width: 29rem; }
+#convert small { color: var(--muted); }
+#convert .button { justify-self: start; border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+#convert .button:disabled { opacity: .7; cursor: wait; }
+#convert input::file-selector-button { margin-right: .7em; padding: .5em .7em; cursor: pointer; }
+.form-status { margin: 0; overflow-wrap: anywhere; }
+.form-status:empty, .button[hidden] { display: none; }
+.link-section { padding: 2rem 0; border-top: 1px solid var(--line); }

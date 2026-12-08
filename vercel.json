@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "site",
+  "buildCommand": "npm run build",
   "functions": {
     "api/youtube.py": { "maxDuration": 25 }
   }

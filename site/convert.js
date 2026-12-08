@@ -23,7 +23,7 @@ async function duration(file) {
     return await new Promise((resolve, reject) => {
       video.preload = "metadata";
       video.onloadedmetadata = () => resolve(video.duration);
-      video.onerror = () => reject(new Error("Your browser could not read this MP4."));
+      video.onerror = () => reject(new Error("Your browser could not read this media file."));
       video.src = source;
     });
   } finally {
@@ -36,7 +36,7 @@ async function duration(file) {
 async function decode(file) {
   const seconds = await duration(file);
   if (!Number.isFinite(seconds) || seconds <= 0 || seconds > maxSeconds) {
-    throw new Error("Choose a video with a duration between 0 and 10 minutes.");
+    throw new Error("Choose a media file with a duration between 0 and 10 minutes.");
   }
 
   const context = new OfflineAudioContext(2, 1, sampleRate);
@@ -44,16 +44,16 @@ async function decode(file) {
   try {
     audio = await context.decodeAudioData(await file.arrayBuffer());
   } catch {
-    throw new Error("Your browser could not decode the audio in this MP4.");
+    throw new Error("Your browser could not decode the audio in this file.");
   }
   if (audio.length > maxSeconds * sampleRate || audio.numberOfChannels > 2) {
-    throw new Error("Choose a mono or stereo video no longer than 10 minutes.");
+    throw new Error("Choose mono or stereo audio no longer than 10 minutes.");
   }
   return Array.from({ length: audio.numberOfChannels }, (_, index) =>
     audio.getChannelData(index).slice());
 }
 
-function encode(channels) {
+function encode(channels, progressStatus) {
   return new Promise((resolve, reject) => {
     const worker = new Worker("mp3-worker.js", { type: "module" });
     worker.onerror = () => {
@@ -62,7 +62,7 @@ function encode(channels) {
     };
     worker.onmessage = ({ data }) => {
       if (data.progress !== undefined) {
-        convertStatus.textContent = `Encoding MP3… ${data.progress}%`;
+        progressStatus.textContent = `Encoding MP3… ${data.progress}%`;
         return;
       }
       worker.terminate();
@@ -73,32 +73,36 @@ function encode(channels) {
   });
 }
 
+async function convertMedia(file, progressStatus) {
+  if (convertButton.disabled) throw new Error("Wait for the current conversion to finish.");
+  if (file.size > maxBytes) throw new Error("Choose a media file up to 100 MiB.");
+  if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+  download.hidden = true;
+  convertButton.disabled = true;
+  mediaFile.disabled = true;
+  progressStatus.textContent = "Reading the audio…";
+  try {
+    const channels = await decode(file);
+    const mp3 = await encode(channels, progressStatus);
+    downloadUrl = URL.createObjectURL(mp3);
+    download.href = downloadUrl;
+    download.download = `${file.name.replace(/\.[^.]+$/, "")}.mp3`;
+    progressStatus.after(download);
+    download.hidden = false;
+    progressStatus.textContent = "MP3 ready · 320 kbps · 48 kHz";
+  } finally {
+    convertButton.disabled = false;
+    mediaFile.disabled = false;
+  }
+}
+
 convertForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const file = mediaFile.files[0];
   if (!file) return;
-  if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-  download.hidden = true;
-  if (file.size > maxBytes) {
-    convertStatus.textContent = "Choose an MP4 file smaller than 100 MiB.";
-    return;
-  }
-
-  convertButton.disabled = true;
-  mediaFile.disabled = true;
-  convertStatus.textContent = "Reading the video’s audio…";
   try {
-    const channels = await decode(file);
-    const mp3 = await encode(channels);
-    downloadUrl = URL.createObjectURL(mp3);
-    download.href = downloadUrl;
-    download.download = `${file.name.replace(/\.[^.]+$/, "")}.mp3`;
-    download.hidden = false;
-    convertStatus.textContent = "MP3 ready · 320 kbps · 48 kHz";
+    await convertMedia(file, convertStatus);
   } catch (error) {
     convertStatus.textContent = error.message;
-  } finally {
-    convertButton.disabled = false;
-    mediaFile.disabled = false;
   }
 });

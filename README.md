@@ -90,7 +90,7 @@ On the [Vercel page](https://audiophile-lime-five.vercel.app/), choose an MP4, s
 
 ## Paste an audio link
 
-The [Vercel page](https://audiophile-lime-five.vercel.app/) opens direct HTTPS audio files in the browser. For YouTube it asks a Vercel function to resolve an audio-only link. YouTube can deny requests from Vercel or require sign-in. Use these paths only for media you are permitted to download.
+The [Vercel page](https://audiophile-lime-five.vercel.app/) converts supported direct HTTPS media links to MP3 when the media host allows cross-origin browser requests. This conversion runs in the browser. For YouTube it asks a Vercel function to resolve an audio-only link. YouTube can deny requests from Vercel or require sign-in. Use these paths only for media you are permitted to download.
 
 To use the separate local downloader, make sure Node.js 22+ or Deno 2.3+ is on your PATH and run these commands from an extracted Audiophile download or Git checkout.
 

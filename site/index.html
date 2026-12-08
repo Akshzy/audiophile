@@ -17,8 +17,8 @@
         <h1>MP4 to <em>MP3</em></h1>
         <p>Convert a video on your device into a 320 kbps MP3. The file stays in your browser.</p>
         <form id="convert">
-          <label for="media-file">Choose an MP4 file</label>
-          <input id="media-file" type="file" accept=".mp4,.m4v,video/mp4" required>
+          <label for="media-file">Choose a media file</label>
+          <input id="media-file" type="file" accept="audio/*,.mp4,.m4v,video/mp4" required>
           <small>Up to 100 MiB and 10 minutes. Your browser must support the file’s audio codec.</small>
           <button class="button" id="convert-button" type="submit">Convert to MP3</button>
           <p id="convert-status" class="form-status" role="status"></p>
@@ -29,15 +29,15 @@
     </section>
     <section class="link-section" aria-labelledby="link-heading">
         <h2 id="link-heading">Use an audio link</h2>
-        <p>Direct audio links open in your browser. YouTube may block the Vercel server. If you have an MP4 you’re allowed to use, convert the file above.</p>
+        <p>Convert a direct media link when its host allows browser downloads. YouTube links depend on YouTube allowing the Vercel server to retrieve the stream.</p>
         <form id="acquire">
-          <label for="video">YouTube video or direct audio URL</label>
+          <label for="video">YouTube video or direct media URL</label>
           <input id="video" type="url" placeholder="https://youtu.be/…" required>
           <label id="permission"><input id="authorized" type="checkbox" required> I have permission to download this audio.</label>
-          <button class="button" id="submit" type="submit">Get audio</button>
+          <button class="button" id="submit" type="submit">Convert link to MP3</button>
           <p id="status" class="form-status" role="status"></p>
         </form>
-        <p id="open-audio" hidden><a id="audio-link" rel="noopener noreferrer" target="_blank">Open audio file ↓</a></p>
+        <p id="open-audio" hidden><a id="audio-link" rel="noopener noreferrer" target="_blank">Open source file ↗</a></p>
     </section>
     <section class="details" aria-label="Export formats">
       <article><h2>Original</h2><p>Keep a byte-identical copy of the complete source file.</p></article>
@@ -52,7 +52,7 @@
       <pre><code>python -m audiophile inspect input.wav
 python -m audiophile convert input.wav archive/input.wav --format original
 python -m audiophile convert input.wav listening/input.flac --format flac</code></pre>
-      <p>The download includes the README, tests, and restoration benchmark notes. The web form opens direct HTTPS audio links. YouTube availability depends on whether YouTube provides a stream to Vercel.</p>
+      <p>The download includes the README, tests, and restoration benchmark notes. The web form converts supported direct HTTPS media links. YouTube availability depends on whether YouTube provides a stream to Vercel.</p>
     </section>
   </main>
   <footer class="frame"><span>Audiophile</span><a href="https://audiophile-lime-five.vercel.app/audiophile.zip" download>Download source and docs ↓</a></footer>

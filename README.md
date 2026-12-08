@@ -17,8 +17,29 @@ python -m unittest discover -s tests -v
 
 Each conversion prints JSON containing SHA-256 digests of the files and decoded PCM. Destination publication uses a same-filesystem hard link, so a filesystem supporting hard links is required. Existing paths are left untouched. Generated fixture results do not establish device compatibility or subjective audio quality.
 
-For the prototype YouTube acquisition command, install the optional dependency with `python -m pip install -r requirements.txt`. Only acquire media where both your rights and the source terms permit the download. Live YouTube acquisition is pending validation.
+## Acquisition
+
+```sh
+python -m pip install -r requirements.txt  # YouTube only
+python -m audiophile acquire 'https://youtu.be/VIDEO_ID' downloads/track --authorized
+```
+
+The same command accepts a direct HTTPS audio URL with an audio file extension.
+Only acquire media where both your rights and the source terms permit the download.
+Use a new destination directory. The CLI stages the download, fully decodes its first
+audio stream for verification, and publishes the original downloaded file. Progress
+reports the download and verification stages. Ctrl+C cancels the command.
 
 ## Engineering verification
 
 The imported prototype passed all three original tests in 1.669 s. The first milestone passed six tests in 4.233 s on Linux with Python 3.12.14 and FFmpeg/FFprobe 7.1.5. Generated dual-tone 48 kHz stereo 24-bit input matched its decoded PCM after remux, FLAC and ALAC export. AAC differed as expected. Tests rejected float-to-FLAC quantization and confirmed that concurrent original exports leave a single byte-identical result. CI is configured for three Python versions on Ubuntu. macOS, Windows, hardware playback and listening quality remain untested.
+
+
+The acquisition milestone used yt-dlp 2026.12.06. The direct HTTPS smoke test downloaded
+[Example.ogg from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Example.ogg)
+(CC BY-SA 3.0). FFprobe reported Vorbis, 44.1 kHz stereo and 6.104036 s. A separate
+original export had the same file SHA-256
+`f57b56d8aae4c847cf01224fb45293610d801cfdac43d932b5eeab1cd318182a`.
+The YouTube negative smoke test reached yt-dlp, which received HTTP 403 from the
+proxy before extraction. It left no destination directory. Successful live YouTube
+acquisition remains unverified.

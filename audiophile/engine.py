@@ -5,7 +5,8 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from urllib.parse import urlparse
+
+from .acquisition import acquire
 
 
 FORMATS = {
@@ -70,21 +71,6 @@ def pcm_hash(path):
 def file_hash(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def acquire(url, directory, authorized=False):
-    if not authorized:
-        raise ValueError('Confirm permission to download this recording first.')
-    parsed = urlparse(url)
-    if parsed.scheme != 'https' or parsed.hostname not in {'youtube.com','www.youtube.com','music.youtube.com','youtu.be','m.youtube.com'} or parsed.username or parsed.password:
-        raise ValueError('Expected an HTTPS YouTube URL')
-    import yt_dlp
-    with yt_dlp.YoutubeDL({'format':'bestaudio/best','noplaylist':True,'outtmpl':str(Path(directory)/'source.%(ext)s'),'quiet':True,'restrictfilenames':True}) as downloader:
-        info = downloader.extract_info(url, download=True)
-        path = Path(downloader.prepare_filename(info))
-    if not path.is_file():
-        raise RuntimeError('Download did not produce an audio file')
-    return path
 
 
 def export(source, destination, mode):
